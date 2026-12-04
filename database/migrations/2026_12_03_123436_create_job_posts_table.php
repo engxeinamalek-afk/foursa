@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use App\Enums\JobType;
-
+use App\Enums\JobPostStatus;
 return new class extends Migration
 {
     /**
@@ -21,6 +21,8 @@ return new class extends Migration
             $table->unsignedBigInteger('salary');
             $table->string('location');
             $table->enum('job_type', array_column(JobType::cases(), 'value'));
+            $table->enum('status', array_column(JobPostStatus::cases(), 'value'))
+                    ->default(JobPostStatus::Draft->value);
             
             $table->timestamps();
         });

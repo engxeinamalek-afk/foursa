@@ -4,8 +4,10 @@ namespace App\Enums;
 
 enum JobApplicationStatus:string
 {
-    case Draft = 'draft';
-    case Published = 'published';
-    case Closed = 'closed';
-    case Expired = 'expired';
+    case Applied = 'applied';
+    case InReview = 'in_review';
+    case Rejected = 'rejected';
+    case Accepted = 'accepted';
+    case Interview = 'interview';
+    case Withdrawn = 'withdrawn';
 }

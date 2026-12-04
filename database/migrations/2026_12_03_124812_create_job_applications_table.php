@@ -3,7 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-
+use App\Enums\JobApplicationStatus;
 return new class extends Migration
 {
     /**
@@ -15,6 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('job_post_id')->constrained('job_posts')->cascadeOnDelete();
             $table->foreignId('candidate_id')->constrained('users')->cascadeOnDelete();
+            $table->unique(['job_post_id', 'candidate_id']);
+            $table->enum('status', array_column(JobApplicationStatus::cases(), 'value'))
+                    ->default(JobApplicationStatus::Applied->value);
             $table->timestamps();
         });
     }
