@@ -28,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
             'candidate' => \App\Models\User::class,
             'company' => \App\Models\Company::class,
             'job_post' => \App\Models\JobPost::class,
+            'job_application' => \App\Models\JobApplication::class,
         ]);
     }
 }

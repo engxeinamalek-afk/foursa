@@ -7,6 +7,7 @@ use App\Models\Traits\HasSkills;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use App\Observers\JobPostObserver;
+use App\Enums\JobPostStatus;
 #[ObservedBy(JobPostObserver::class)]
 class JobPost extends Model
 {
@@ -21,6 +22,11 @@ class JobPost extends Model
     {
         return [
             'job_type' => JobType::class,
+            'status' => JobPostStatus::class,
         ];
+    }
+    public function Company()
+    {
+        return $this->belongsTo(Company::class);
     }
 }
