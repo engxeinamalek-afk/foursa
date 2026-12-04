@@ -13,12 +13,12 @@ trait ApiResponse
         ], $statusCode);
     }
 
-    public function errorResponse(string $message, $errors = null, int $statusCode = 400): JsonResponse
+    public function errorResponse(string $message, $errors = null, int $statusCode = 400,  array $headers = []): JsonResponse
     {
         return response()->json([
             'success' => false,
             'message' => $message,
             'errors'   => $errors,
-        ], $statusCode);
+        ], $statusCode, $headers);
     }
 }
