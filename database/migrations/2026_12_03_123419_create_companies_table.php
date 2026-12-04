@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->foreignId('owner_id')->constrained('users')->restrictOnDelete();
+            $table->foreignId('HR_id')->constrained('users')->restrictOnDelete();
 
             $table->boolean('is_verified')->default(false);
             $table->timestamps();

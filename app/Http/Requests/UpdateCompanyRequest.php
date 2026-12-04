@@ -24,8 +24,9 @@ class UpdateCompanyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'owner_id' => ['required', 'integer', 'exists:users,id'],
-            'name' => ['required', 'string', 'max:255'],
+            'owner_id' => ['sometimes', 'required', 'integer', 'exists:users,id'],
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'HR_id' => ['sometimes', 'required', 'integer', 'exists:users,id'],
         ];
     }
 }

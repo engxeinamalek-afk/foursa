@@ -20,6 +20,7 @@ class JobPostResource extends JsonResource
             'salary' => $this->salary,
             'location' => $this->location, 
             'job_type' => $this->job_type,
+            'status' => $this->status,
             'skills' =>  SkillResource::collection($this->whenLoaded('skills')),
         ];
     }
