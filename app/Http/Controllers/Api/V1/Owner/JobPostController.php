@@ -19,6 +19,6 @@ class JobPostController extends Controller
         $post = $jobPostService->storeJobPost($data, $company);
 
         return $this->successResponse(data:JobPostResource::make($post->load('skills')), 
-                                        message:"Post stored successfully!");
+                                        message:"Post stored successfully!", statusCode:201);
     }
 }
