@@ -15,7 +15,6 @@ class JobApplication extends Model
     protected $fillable = [
         'job_post_id',
         'candidate_id',
-        'status',
     ];
     protected function casts(): array
     {

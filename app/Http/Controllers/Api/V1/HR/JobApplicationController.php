@@ -13,7 +13,8 @@ class JobApplicationController extends Controller
     use ApiResponse;
     public function updateStatus(UpdateJobApplicationRequest $request, JobApplication $jobApplication)
     {
-        $jobApplication->update($request->validated());
+        $jobApplication->status=$request->validated()['status'];
+        $jobApplication->save();
 
         return $this->successResponse(new JobApplicationResource($jobApplication),
                                         'Job application status updated successfully.');

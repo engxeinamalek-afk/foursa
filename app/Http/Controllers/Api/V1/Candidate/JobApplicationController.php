@@ -16,9 +16,8 @@ class JobApplicationController extends Controller
     use ApiResponse;
     public function store(JobPost $post){
         $app= JobApplication::create(['job_post_id' => $post->id,
-                                'candidate_id' => Auth::user()->id,
-                                'status' => JobApplicationStatus::Applied]);
-        return $this->successResponse(data:new JobApplicationResource($app),
+                                'candidate_id' => Auth::user()->id]);
+        return $this->successResponse(data:new JobApplicationResource($app->fresh()),
                                          message:'Job application submitted successfully',
                                          statusCode:201);
     }
