@@ -4,7 +4,21 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Traits\HasAttachment;
+use App\Models\Traits\HasAuditLogs;
+use App\Observers\CompanyObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+
+#[ObservedBy(CompanyObserver::class)]
 class Company extends Model
 {
-    use HasAttachment;
+    use HasAttachment, HasAuditLogs;
+    protected $fillable = [
+        'owner_id',
+        'name',    ]; // ما ضفت is_verified لانو الادمن بغيرا بsave
+    protected function casts(): array
+    {
+        return [
+            'is_verified' => 'boolean',
+        ];
+    }
 }
