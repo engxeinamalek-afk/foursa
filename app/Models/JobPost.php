@@ -8,10 +8,13 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use App\Observers\JobPostObserver;
 use App\Enums\JobPostStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Scopes\PublishedPostScope;
 #[ObservedBy(JobPostObserver::class)]
 class JobPost extends Model
 {
     use HasSkills;
+    use HasFactory;
     protected $fillable= [
         'company_id',
         'salary',
