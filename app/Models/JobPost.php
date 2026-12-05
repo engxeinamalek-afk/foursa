@@ -9,8 +9,10 @@ use Illuminate\Database\Eloquent\Model;
 use App\Observers\JobPostObserver;
 use App\Enums\JobPostStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use App\Models\Scopes\PublishedPostScope;
 #[ObservedBy(JobPostObserver::class)]
+#[ScopedBy([PublishedPostScope::class])]
 class JobPost extends Model
 {
     use HasSkills;
