@@ -17,6 +17,12 @@ class CompanyController extends Controller
 
         $company->update($validatedData);
 
+        if (! $company->wasChanged()) {
+            return $this->successResponse(
+                new CompanyResource($company),
+                'No changes were made to the company'
+            );
+        }
         return $this->successResponse(new CompanyResource($company), 'Company updated successfully');
     }
 }
