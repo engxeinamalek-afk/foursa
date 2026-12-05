@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Candidate;
 
 use App\Enums\JobApplicationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreJobApplicationRequest;
 use App\Http\Resources\JobPostResource;
 use App\Models\JobApplication;
 use App\Models\JobPost;
@@ -14,7 +15,8 @@ use App\Http\Resources\JobApplicationResource;
 class JobApplicationController extends Controller
 {
     use ApiResponse;
-    public function store(JobPost $post){
+    public function store(StoreJobApplicationRequest $request ,JobPost $post){
+        $request->validated();
         $app= JobApplication::create(['job_post_id' => $post->id,
                                 'candidate_id' => Auth::user()->id]);
         return $this->successResponse(data:new JobApplicationResource($app->fresh()),
