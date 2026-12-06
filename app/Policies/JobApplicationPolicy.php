@@ -8,6 +8,8 @@ class JobApplicationPolicy
 {
     public Function UpdateStatus(User $user, JobApplication $jobApplication)
     {
-        return $user->id === $jobApplication->JobPost?->Company?->HR_id;
+        $hrId = $jobApplication->jobPostWithoutScope?->Company?->HR_id;
+
+        return $user->id === $hrId;
     }
 }
