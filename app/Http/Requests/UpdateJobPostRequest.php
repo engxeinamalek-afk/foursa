@@ -28,6 +28,7 @@ class UpdateJobPostRequest extends FormRequest
             'salary' => ['sometimes', 'required', 'integer', 'min:1000'],
             'location' => ['sometimes', 'required', 'string'],
             'job_type' => ['sometimes', 'required', 'string', Rule::Enum(JobType::class)],
+            'expires_at' => ['sometimes', 'required', 'date_format:Y-m-d H:i', 'after:now'],
             'skills'   => ['sometimes', 'required', 'array', 'min:1'],
             'skills.*' => ['required', 'integer', 'distinct', 'exists:skills,id'],
    

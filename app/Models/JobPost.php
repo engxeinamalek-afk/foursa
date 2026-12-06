@@ -28,6 +28,7 @@ class JobPost extends Model
         return [
             'job_type' => JobType::class,
             'status' => JobPostStatus::class,
+            'expires_at' => 'datetime',
         ];
     }
     public function Company()
