@@ -197,24 +197,37 @@ return [
     */
 
     'defaults' => [
-        'supervisor-1' => [
+        'supervisor-emails' => [
             'connection' => 'redis',
-            'queue' => ['default'],
+            'queue' => ['emails'],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
-            'maxProcesses' => 1,
-            'maxTime' => 0,
-            'maxJobs' => 0,
+            'minProcesses' => 1,
+            'maxProcesses' => 5,
+            'memory' => 128,  
+            'nice' => 0,
+        ],
+
+        'supervisor-notifications' => [
+            'connection' => 'redis',
+            'queue' => ['notifications'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'minProcesses' => 1,
+            'maxProcesses' => 5,
             'memory' => 128,
-            'tries' => 1,
-            'timeout' => 60,
             'nice' => 0,
         ],
     ],
 
     'environments' => [
         'production' => [
-            'supervisor-1' => [
+            'supervisor-emails' => [
+                'maxProcesses' => 10,
+                'balanceMaxShift' => 1,
+                'balanceCooldown' => 3,
+            ],
+            'supervisor-notifications' => [
                 'maxProcesses' => 10,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
@@ -222,7 +235,10 @@ return [
         ],
 
         'local' => [
-            'supervisor-1' => [
+            'supervisor-emails' => [
+                'maxProcesses' => 3,
+            ],
+            'supervisor-notifications' => [
                 'maxProcesses' => 3,
             ],
         ],
