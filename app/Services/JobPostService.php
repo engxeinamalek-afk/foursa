@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\JobPostStatus;
 use App\Models\Company;
 use Illuminate\Support\Facades\DB;
 use App\Models\JobPost;
@@ -23,5 +24,15 @@ class JobPostService
 
             return $post;
         });
+    }
+
+    public function expireOverduePosts(): int
+    {
+        return JobPost::where('status', JobPostStatus::Published)
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', now())
+            ->update([
+                'status' => JobPostStatus::Expired,
+            ]);
     }
 }
