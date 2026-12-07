@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use App\Services\FileCheck\FileInspectorInterface;
 use App\Services\FileCheck\LocalFileInspector;
+use Illuminate\Support\Str;
 class AppServiceProvider extends ServiceProvider
 {
     use \App\Traits\ApiResponse;
@@ -45,29 +46,18 @@ class AppServiceProvider extends ServiceProvider
 
             return [
                 Limit::perMinutes(5, 5) // كل خمس دقائق خمس طلبات
-                    ->by("user:{$userId}|job:{$jobPostId}") 
-                    ->response(function (Request $request, array $headers) {
-                        return $this->errorResponse(
-                            message: "You have exceeded the maximum number of job applications allowed for this job. Please try again later.",
-                            errors: [
-                                'retry_after' => $headers['Retry-After'] ?? null,
-                            ],
-                            statusCode: 429,
-                            headers: $headers
-                        );
-                    }),
+                    ->by("user:{$userId}|job:{$jobPostId}"),
 
                 Limit::perHour(15)
-                    ->by("user:{$userId}|all-jobs")
-                    ->response(function (Request $request, array $headers) {
-                        return $this->errorResponse(
-                            message: "You have exceeded the hourly limit for job applications across the platform.",
-                            errors: ['retry_after' => $headers['Retry-After'] ?? null],
-                            statusCode: 429,
-                            headers: $headers
-                        );
-                    }),
+                    ->by("user:{$userId}|all-jobs"),
             ];
+        });
+        RateLimiter::for('login', function (Request $request) {
+            $email = Str::transliterate(Str::lower($request->input('email')));
+            $throttleKey = "{$email}|{$request->ip()}";
+
+            // السماح بـ 5 محاولات في الدقيقة الواحدة
+            return Limit::perMinutes(5,5)->by($throttleKey);
         });
 
 
