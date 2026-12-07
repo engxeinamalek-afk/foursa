@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use App\Services\FileCheck\FileInspectorInterface;
+use App\Services\FileCheck\LocalFileInspector;
 class AppServiceProvider extends ServiceProvider
 {
     use \App\Traits\ApiResponse;
@@ -20,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(UploadServiceInterface::class, LocalUploadService::class);
+        $this->app->bind(FileInspectorInterface::class, LocalFileInspector::class);
     }
 
     /**
