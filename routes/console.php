@@ -10,9 +10,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('jobs:expire')
-    // ->hourly()
-    ->everyMinute()
-
+    ->hourly()
     ->timezone('Asia/Damascus')
     ->withoutOverlapping(60)
     ->onOneServer()
