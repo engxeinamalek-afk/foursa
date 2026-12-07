@@ -214,6 +214,17 @@ return [
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
             'minProcesses' => 1,
+            'maxProcesses' => 3,
+            'memory' => 128,
+            'nice' => 0,
+        ],
+
+        'supervisor-reports' => [
+            'connection' => 'redis',
+            'queue' => ['reports'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'minProcesses' => 2,
             'maxProcesses' => 5,
             'memory' => 128,
             'nice' => 0,
@@ -228,7 +239,12 @@ return [
                 'balanceCooldown' => 3,
             ],
             'supervisor-notifications' => [
-                'maxProcesses' => 10,
+                'maxProcesses' => 5,
+                'balanceMaxShift' => 1,
+                'balanceCooldown' => 3,
+            ],
+            'supervisor-reports' => [
+                'maxProcesses' => 8,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
@@ -236,10 +252,13 @@ return [
 
         'local' => [
             'supervisor-emails' => [
-                'maxProcesses' => 3,
+                'maxProcesses' => 5,
             ],
             'supervisor-notifications' => [
                 'maxProcesses' => 3,
+            ],
+            'supervisor-reports' => [
+                'maxProcesses' => 4,
             ],
         ],
     ],
