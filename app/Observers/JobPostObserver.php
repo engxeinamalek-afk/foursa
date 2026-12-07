@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\JobPost;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 class JobPostObserver
 {
@@ -16,7 +17,7 @@ class JobPostObserver
      */
     public function created(JobPost $jobPost): void
     {
-        //
+        $this->clearCompanyCache($jobPost->company_id);
     }
 
     /**
@@ -24,7 +25,11 @@ class JobPostObserver
      */
     public function updated(JobPost $jobPost): void
     {
-        //
+       $relevantFields = ['location', 'salary', 'job_type', 'status'];
+
+        if ($jobPost->wasChanged($relevantFields)) {
+            $this->clearCompanyCache($jobPost->company_id);
+        }
     }
 
     /**
@@ -32,7 +37,7 @@ class JobPostObserver
      */
     public function deleted(JobPost $jobPost): void
     {
-        //
+        $this->clearCompanyCache($jobPost->company_id);
     }
 
     /**
@@ -49,5 +54,11 @@ class JobPostObserver
     public function forceDeleted(JobPost $jobPost): void
     {
         //
+    }
+    private function clearCompanyCache(?int $companyId): void
+    {
+        if ($companyId) {
+            Cache::tags(["company_{$companyId}_job_posts"])->flush();
+        }
     }
 }
