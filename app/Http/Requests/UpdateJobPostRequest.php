@@ -14,7 +14,7 @@ class UpdateJobPostRequest extends FormRequest
     public function authorize(): bool
     {
         $jobPost= $this->route('post');
-        return $this->user->can('update', $jobPost);
+        return $this->user()->can('update', $jobPost);
     }
 
     /**

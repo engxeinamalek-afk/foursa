@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreJobPostRequest;
 use App\Http\Requests\UpdateCompanyRequest;
+use App\Http\Requests\UpdateJobPostRequest;
 use App\Traits\ApiResponse;
 use App\Services\JobPostService;
 use App\Http\Resources\JobPostResource;
@@ -24,7 +25,7 @@ class JobPostController extends Controller
         return $this->successResponse(data:JobPostResource::make($post->load('skills')), 
                                         message:"Post stored successfully!", statusCode:201);
     }
-    public function update(UpdateCompanyRequest $request, JobPost $post){
+    public function update(UpdateJobPostRequest $request, JobPost $post){
         $post->update($request->validated());
 
         return $this->successResponse(data: new JobPostResource($post->refresh()),

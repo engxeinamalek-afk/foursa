@@ -27,6 +27,8 @@ class JobPostFactory extends Factory
             'job_type' => fake()->randomElement(JobType::cases()),
 
             'status' => JobPostStatus::Draft,
+            
+            'expires_at' => now()->addDay(),
         ];
     }
     public function withStatus(JobPostStatus $status): static
