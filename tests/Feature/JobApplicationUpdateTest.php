@@ -33,7 +33,7 @@ class JobApplicationUpdateTest extends TestCase
             ]);
         $response->assertStatus(403)
                 ->assertJsonPath('message','Access denied: Unauthorized operation.');
-        $this->assertDatabaseMissing('job_apllications', [
+        $this->assertDatabaseMissing('job_applications', [
             'id' => $app->id,
             'status' => 'accepted'
         ]);
@@ -61,7 +61,7 @@ class JobApplicationUpdateTest extends TestCase
             ]);
         $response->assertStatus(409);
         $response->assertJsonPath('message', "Cannot update the application because the associated job post is not published.");
-        $this->assertDatabaseMissing('job_apllications', [
+        $this->assertDatabaseMissing('job_applications', [
             'id' => $application->id,
             'status' => 'accepted'
         ]);

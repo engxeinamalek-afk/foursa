@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Company;
 use App\Models\JobPost;
+use App\Models\Scopes\PublishedPostScope;
 use App\Models\Skill;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,7 +55,9 @@ class JobPostTest extends TestCase
             'expires_at' => "2027-12-31 14:30:00",
         ] );
 
-        $post= JobPost::first();
+        $response->assertStatus(201);
+
+        $post= JobPost::withoutGlobalScope(PublishedPostScope::class)->first();
         $this->assertDatabaseHas('skillables', [
             'skillable_type' => 'job_post', 
             'skillable_id' => $post->id,
@@ -65,7 +68,6 @@ class JobPostTest extends TestCase
             'skillable_id' => $post->id,
             'skill_id' => $skill2->id
         ]);
-        $response->assertStatus(201);
 
     }
 
