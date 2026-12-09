@@ -10,8 +10,10 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\Candidate\CVController;
 use App\Http\Controllers\Api\V1\Candidate\JobApplicationController;
 use App\Http\Controllers\Api\V1\Candidate\JobPostController as CandidateJobPostController;
+use App\Http\Controllers\Api\V1\Candidate\SkillController;
 use App\Http\Controllers\Api\V1\HR\JobApplicationController as HRJobApplicationController;
 use App\Http\Controllers\Api\V1\Owner\CompanyController;
+use App\Http\Controllers\Api\V1\Owner\LogoController;
 
 Route::post('/V1/register', [AuthController::class, 'register']);
 Route::post('/V1/login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -24,12 +26,14 @@ Route::prefix('/V1')->middleware('auth:sanctum')->group(function(){
         Route::post('/attachments', [CVController::class, 'store']);
         Route::get('/job-posts', [CandidateJobPostController::class, 'index']);
         Route::get('/job-posts/{company}', [CandidateJobPostController::class, 'companyJobPosts']);
+        Route::post('/skillables', [SkillController::class, 'sync']);
     });
 
     Route::prefix('owner')->middleware('role:owner')->group(function(){
         Route::patch('/job-posts/{post}', [JobPostController::class, 'update']);
         Route::post('/job-posts', [JobPostController::class, 'store']);
         Route::patch('/companies/{company}', [CompanyController::class, 'update']);
+        Route::post('/attachments/logo', [LogoController::class, 'store']);
     });
 
     Route::prefix('hr')->middleware('role:hr')->group(function(){
