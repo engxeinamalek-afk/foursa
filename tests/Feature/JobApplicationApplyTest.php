@@ -32,7 +32,8 @@ class JobApplicationApplyTest extends TestCase
 
         $response = $this->actingAs($candidate)
                     ->postJson("/api/V1/candidate/job-applications/{$jobPost->id}/apply")
-                    ->assertStatus(201);
+                    ->assertStatus(201)
+                    ->assertJsonPath('message', 'Job application submitted successfully');
 
         // التأكد من التخزين بالداتابيز
         $this->assertDatabaseHas('job_applications', [
@@ -65,7 +66,8 @@ class JobApplicationApplyTest extends TestCase
 
         $response = $this->actingAs($candidate)
                     ->postJson("/api/V1/candidate/job-applications/{$jobPost->id}/apply")
-                    ->assertStatus(404);
+                    ->assertStatus(404)
+                    ->assertJsonPath('message', 'Resource not found.');
 
         // التأكد انو ما تم التخزين بقاعدة الداتابيز
         $this->assertDatabaseMissing('job_applications', [
@@ -97,7 +99,9 @@ class JobApplicationApplyTest extends TestCase
         $response = $this->actingAs($candidate)
             ->postJson("/api/V1/candidate/job-applications/{$jobPost->id}/apply");
 
-        $response->assertStatus(422); 
+        $response->assertStatus(422)
+                ->assertJsonValidationErrorFor('job_post_id');
+                
         $this->assertDatabaseCount('job_applications', 1);
 
     }
@@ -157,7 +161,8 @@ class JobApplicationApplyTest extends TestCase
             'candidate_id' => $user->id,
             'job_post_id' => $jobPost->id,
         ]);
-        $response->assertStatus(403);
+        $response->assertStatus(403)
+                ->assertJsonPath('message','Access denied: Unauthorized operation.');
     }
 
     public static function unauthorizedRolesProvider(): array
@@ -176,7 +181,8 @@ class JobApplicationApplyTest extends TestCase
         $jobPost = JobPost::factory()->published()->create();
 
         $this->postJson("/api/V1/candidate/job-applications/{$jobPost->id}/apply")
-            ->assertUnauthorized();
+            ->assertUnauthorized()
+            ->assertJsonPath('message','Unauthorized. Please log in first to access this resource.' );
     }
 
 

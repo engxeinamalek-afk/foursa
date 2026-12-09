@@ -23,7 +23,8 @@ class JobPost extends Model
         'company_id',
         'salary',
         'location',
-        'job_type'
+        'job_type',
+        'expires_at'
     ];
     protected function casts(): array
     {

@@ -15,7 +15,7 @@ use Tests\TestCase;
 class ExpireJobPostsTest extends TestCase
 {
     use RefreshDatabase;
-    public function test_it_expires_published_job_posts_that_have_passed_their_expiration_date(): void
+    public function test_it_expires_only_overdue_published_job_posts() : void
     {
 
         $expiredJob = JobPost::factory()->published()->create([

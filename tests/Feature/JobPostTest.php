@@ -26,7 +26,8 @@ class JobPostTest extends TestCase
                 'salary' =>5000
             ]);
 
-        $response->assertStatus(403);
+        $response->assertStatus(403)
+                ->assertJsonPath('message','Access denied: Unauthorized operation.');
     }
     // اختبار نجاح نشر الوظيفة
     public function test_store_job_post_successfully():void
@@ -35,8 +36,8 @@ class JobPostTest extends TestCase
         Company::factory()->create([
             'owner_id' => $owner->id,
         ]);
-        Skill::create(['name'=>'laravel']);
-        Skill::create(['name'=>'php']);
+        $skill1= Skill::create(['name'=>'laravel']);
+        $skill2= Skill::create(['name'=>'php']);
         $response = $this->actingAs($owner)
             ->postJson("/api/V1/owner/job-posts",[
                 'salary' => 9000,
@@ -45,6 +46,25 @@ class JobPostTest extends TestCase
                 'expires_at' => "2027-12-31 14:30",
                 'skills' => [1,2]
             ]);
+
+        $this->assertDatabaseHas('job_posts',[
+            'salary' => 9000,
+            'location' => 'lattakia',
+            'job_type' => 'full_time',
+            'expires_at' => "2027-12-31 14:30:00",
+        ] );
+
+        $post= JobPost::first();
+        $this->assertDatabaseHas('skillables', [
+            'skillable_type' => 'job_post', 
+            'skillable_id' => $post->id,
+            'skill_id' => $skill1->id
+        ]);
+        $this->assertDatabaseHas('skillables', [
+            'skillable_type' => 'job_post', 
+            'skillable_id' => $post->id,
+            'skill_id' => $skill2->id
+        ]);
         $response->assertStatus(201);
 
     }

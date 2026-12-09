@@ -25,7 +25,8 @@ class AuthControllerTest extends TestCase
                 ->assertJsonStructure([
                     'message',
                     'data' => ['user', 'token']
-                ]);
+                ])            
+                ->assertJsonMissingPath('data.user.password');;
 
         $this->assertDatabaseHas('users', [
             'email' => 'ahmad@example.com',
@@ -48,6 +49,13 @@ class AuthControllerTest extends TestCase
         $response->assertJsonFragment([
             'email' => ["Unable to complete registration with the provided details. Please check your information or try logging in"]
         ]);
+        $this->assertDatabaseMissing('users', [
+            'name' => 'Ahmad',
+            'email' => 'ahmad@example.com',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+        ]);
+        $this->assertDatabaseCount('users', 1);
     }
 
 
@@ -68,6 +76,11 @@ class AuthControllerTest extends TestCase
                     'message',
                     'data' => ['user', 'token']
                 ]);
+
+        $this->assertDatabaseHas('personal_access_tokens', [
+            'tokenable_id' => $user->id,
+            'tokenable_type' => 'candidate',
+        ]);
     }
 
     public function test_user_cannot_login_with_invalid_password(): void
@@ -86,6 +99,7 @@ class AuthControllerTest extends TestCase
         $response->assertJsonFragment([
             'message' => 'Invalid credentials'
         ]);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
     }
     public function test_login_is_rate_limited_after_too_many_failed_attempts(): void
     {
@@ -112,7 +126,7 @@ class AuthControllerTest extends TestCase
                     'message',
                     'errors' => ['retry_after'],
                 ]);
-}
+    }
 
 
     public function test_authenticated_user_can_logout(): void
@@ -133,5 +147,26 @@ class AuthControllerTest extends TestCase
         $response = $this->deleteJson('/api/V1/logout');
 
         $response->assertStatus(401);
+    }
+    public function test_authenticated_user_can_logout_from_current_device_only(): void
+    {
+        $user = User::factory()->create();
+        
+        $otherDeviceToken = $user->createToken('mobile-device');
+        $currentDeviceToken = $user->createToken('web-browser');
+
+        $response = $this->withHeader('Authorization', "Bearer {$currentDeviceToken->plainTextToken}")
+            ->deleteJson('/api/V1/logout');
+
+        $response->assertStatus(200);
+
+        // التأكد من حذف توكن الجلسة الحالية فقط وبقاء توكن الجهاز الآخر
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'id' => $currentDeviceToken->accessToken->id,
+        ]);
+
+        $this->assertDatabaseHas('personal_access_tokens', [
+            'id' => $otherDeviceToken->accessToken->id,
+        ]);
     }
 }

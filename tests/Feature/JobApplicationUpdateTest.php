@@ -23,13 +23,20 @@ class JobApplicationUpdateTest extends TestCase
     {
         Event::fake([JobApplicationAccepted::class]);
         $hr = User::factory()->hr()->create();
-        $app= JobApplication::factory()->create();
+        $app= JobApplication::factory()->create([
+            'status' => 'applied'
+        ]);
 
         $response= $this->actingAs($hr)
             ->patchJson("/api/V1/hr/job-applications/{$app->id}", [
                 'status' => 'accepted',
             ]);
-        $response->assertStatus(403);
+        $response->assertStatus(403)
+                ->assertJsonPath('message','Access denied: Unauthorized operation.');
+        $this->assertDatabaseMissing('job_apllications', [
+            'id' => $app->id,
+            'status' => 'accepted'
+        ]);
         Event::assertNotDispatched(JobApplicationAccepted::class);
 
     }
@@ -54,7 +61,10 @@ class JobApplicationUpdateTest extends TestCase
             ]);
         $response->assertStatus(409);
         $response->assertJsonPath('message', "Cannot update the application because the associated job post is not published.");
-
+        $this->assertDatabaseMissing('job_apllications', [
+            'id' => $application->id,
+            'status' => 'accepted'
+        ]);
         Event::assertNotDispatched(JobApplicationAccepted::class);
     }
 
