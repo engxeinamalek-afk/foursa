@@ -182,3 +182,7 @@ To protect against malicious file uploads, spoofing attacks, and unauthorized fi
 * **Strict File Size & Dimension Boundaries:** Enforces size limits (`10KB`–`2MB` for PDF resumes, up to `2MB` for images) and safe image resolutions (`100x100` to `4000x4000` pixels) to prevent Denial-of-Service (DoS) and pixel-flood attacks.
 * **Private & Isolated Storage (`private_uploads`):** Sensitive attachments are stored on a dedicated non-public disk (`storage/app/private_uploads`) outside the `public/` directory, ensuring files cannot be accessed directly via public URLs.
 * **Randomized File Naming:** Uses Laravel's `store()` method to generate unique, hashed filenames, preventing filename collisions and path traversal vulnerabilities.
+
+
+## Note:
+Please attach the malicious file located in the `postman` folder to the `Upload Malicious File` request before sending it.
