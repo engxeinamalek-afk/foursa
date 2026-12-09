@@ -52,13 +52,15 @@ class SendJobApplicationAcceptedEmailTest extends TestCase
     public function test_no_email_is_sent_if_candidate_does_not_exist(): void
     {
         config(['queue.default' => 'sync']);
-        Mail::fake();
+        
+        // Mail::fake() only tracks Mailable classes and does not reliably catch Mail::raw() calls.
+        // Using strict mocking on 'raw' ensures no plain-text email is dispatched.
+        Mail::shouldReceive('raw')->never();
 
         $nonExistentCandidateId = 99999;
 
         JobApplicationAccepted::dispatch($nonExistentCandidateId, self::APPLICATION_ID);
 
-        Mail::assertNothingSent();
     }
 
     public function test_acceptance_email_job_is_pushed_to_emails_queue(): void

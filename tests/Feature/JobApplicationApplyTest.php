@@ -19,14 +19,14 @@ class JobApplicationApplyTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
+        Event::fake([
+            JobApplicationSubmitted::class,
+        ]);
     }
 
     // تقديم المرشح للطلب بنجاح
     public function  test_candidate_can_apply_for_a_job_successfully(): void
     {
-        Event::fake([
-            JobApplicationSubmitted::class,
-        ]);
         $candidate = User::factory()->candidate()->create();
         $jobPost = JobPost::factory()->published()->create();
 
@@ -74,6 +74,7 @@ class JobApplicationApplyTest extends TestCase
             'candidate_id' => $candidate->id,
             'job_post_id' => $jobPost->id,
         ]);
+        Event::assertNotDispatched(JobApplicationSubmitted::class);
     }
 
     public static function unavailableJobStatusesProvider(): array
@@ -103,6 +104,7 @@ class JobApplicationApplyTest extends TestCase
                 ->assertJsonValidationErrorFor('job_post_id');
                 
         $this->assertDatabaseCount('job_applications', 1);
+        Event::assertNotDispatched(JobApplicationSubmitted::class);
 
     }
 
@@ -123,6 +125,7 @@ class JobApplicationApplyTest extends TestCase
         $response->assertStatus(429)
                 ->assertJsonPath('message', 'Too many requests. You have exceeded the allowed limit, please try again later.')
                 ->assertJsonStructure(['errors' => ['retry_after']]);
+        Event::assertDispatchedTimes(JobApplicationSubmitted::class, 1);
     }
 
     // اختبار الrate limiting ع الوظائف بشكل عام
@@ -145,6 +148,7 @@ class JobApplicationApplyTest extends TestCase
 
         $response->assertStatus(429)
                 ->assertJsonPath('message', 'Too many requests. You have exceeded the allowed limit, please try again later.');
+        Event::assertDispatchedTimes(JobApplicationSubmitted::class, 15);
     }
 
     // فشل المالك وال hr و الادمن بالتقديم عوظيفة
@@ -163,6 +167,7 @@ class JobApplicationApplyTest extends TestCase
         ]);
         $response->assertStatus(403)
                 ->assertJsonPath('message','Access denied: Unauthorized operation.');
+        Event::assertNotDispatched(JobApplicationSubmitted::class);
     }
 
     public static function unauthorizedRolesProvider(): array
@@ -183,6 +188,7 @@ class JobApplicationApplyTest extends TestCase
         $this->postJson("/api/V1/candidate/job-applications/{$jobPost->id}/apply")
             ->assertUnauthorized()
             ->assertJsonPath('message','Unauthorized. Please log in first to access this resource.' );
+        Event::assertNotDispatched(JobApplicationSubmitted::class);
     }
 
 
