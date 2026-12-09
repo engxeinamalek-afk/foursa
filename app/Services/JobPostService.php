@@ -26,13 +26,23 @@ class JobPostService
         });
     }
 
-    public function expireOverduePosts(): int
+    public function expireOverduePosts(
+        int $graceDays = 0,
+        bool $dryRun = false
+    ): int
     {
-        return JobPost::where('status', JobPostStatus::Published)
+        $cutoffDate = now()->subDays($graceDays);
+
+        $query = JobPost::where('status', JobPostStatus::Published)
             ->whereNotNull('expires_at')
-            ->where('expires_at', '<=', now())
-            ->update([
-                'status' => JobPostStatus::Expired,
-            ]);
+            ->where('expires_at', '<=', $cutoffDate);
+
+        if ($dryRun) {
+            return $query->count();
+        }
+
+        return $query->update([
+            'status' => JobPostStatus::Expired,
+        ]);
     }
 }

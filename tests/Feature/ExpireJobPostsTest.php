@@ -4,12 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\JobPostStatus;
 use App\Models\JobPost;
-use App\Services\JobPostService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
-use Illuminate\Support\Facades\Exceptions;
-use Illuminate\Support\Facades\Log;
-use RuntimeException;
 use Tests\TestCase;
 
 class ExpireJobPostsTest extends TestCase
@@ -78,6 +73,51 @@ class ExpireJobPostsTest extends TestCase
         $this->assertEquals(JobPostStatus::Expired, $justExpiredJob->fresh()->status);
         $this->assertEquals(JobPostStatus::Expired, $exactNowJob->fresh()->status);
         $this->assertEquals(JobPostStatus::Published, $aboutToExpireJob->fresh()->status);
+    }
+
+    public function test_dry_run_option_does_not_modify_database_records(): void
+    {
+        $expiredJob = JobPost::factory()->published()->create([
+            'expires_at' => now()->subDay(),
+        ]);
+
+        $this->artisan('jobs:expire --dry-run')
+            ->expectsOutputToContain('DRY RUN MODE: No records will be updated in the database.')
+            ->expectsOutputToContain('Operation completed: (1) job post(s) would be marked as expired.')
+            ->assertSuccessful();
+
+        // التأكد من بقاء الحالة منشورة وعدم تعديلها في قاعدة البيانات
+        $this->assertEquals(JobPostStatus::Published, $expiredJob->fresh()->status);
+    }
+    public function test_days_option_respects_grace_period(): void
+    {
+        $this->travelTo(now());
+
+        $withinGracePeriodJob = JobPost::factory()->published()->create([
+            'expires_at' => now()->subDays(2),
+        ]);
+
+        $beyondGracePeriodJob = JobPost::factory()->published()->create([
+            'expires_at' => now()->subDays(4),
+        ]);
+
+        $this->artisan('jobs:expire --days=3')
+            ->expectsOutputToContain('Operation completed: (1) job post(s) marked as expired.')
+            ->assertSuccessful();
+
+        $this->assertEquals(JobPostStatus::Published, $withinGracePeriodJob->fresh()->status);
+        $this->assertEquals(JobPostStatus::Expired, $beyondGracePeriodJob->fresh()->status);
+    }
+
+    public function test_it_outputs_warning_when_no_expired_jobs_are_found(): void
+    {
+        JobPost::factory()->published()->create([
+            'expires_at' => now()->addDays(5),
+        ]);
+
+        $this->artisan('jobs:expire')
+            ->expectsOutputToContain('No expired job posts found at the moment.')
+            ->assertSuccessful();
     }
 
 }
